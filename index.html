@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold Recovery Calculator</title>
+<meta name="theme-color" content="#0c0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gold Calc">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#0c0c0e;--s1:#151518;--s2:#1c1c20;--bd:#2c2c33;--gold:#d4af37;--gold2:#f2da8c;--gold-d:#9c7b1f;--tx:#f5f1e8;--mu:#9a968b;--bad:#ff6b5a;--ok:#7fd18b;--warn:#f0b429;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer}
+
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(12,12,14,.96);border-bottom:1px solid var(--bd);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,var(--gold2),var(--gold-d))}
+.title{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--gold);white-space:nowrap}
+.sub{font-size:11px;color:var(--mu);letter-spacing:.08em}
+.top-right{display:flex;align-items:center;gap:8px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:#2f5a38}
+.chip.warn{color:var(--warn);border-color:#6a5314}
+.chip.on{color:var(--gold);border-color:var(--gold-d)}
+
+main{padding:12px 14px calc(176px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin:0 0 14px}
+.card.empty{color:var(--mu);text-align:center;padding:22px 14px}
+.muted{color:var(--mu)}
+.small{font-size:12.5px}
+.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mu);margin:0 0 5px}
+
+.inp{display:block;width:100%;min-height:48px;padding:11px 12px;background:#101012;border:1px solid var(--bd);border-radius:12px;color:var(--tx);font:inherit;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:#5f5c55}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.inp.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,107,90,.15)}
+.inp.num{font-size:19px;font-weight:600;text-align:right}
+.field{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.item{border-left:3px solid var(--gold)}
+.item-head{display:flex;align-items:center;gap:10px}
+.badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.item-head .inp{font-weight:700;font-size:18px}
+.comp{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:12px 0 0}
+.comp-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.comp-out{margin-top:8px;font-size:13.5px;color:var(--gold2);min-height:0}
+.comp-out:empty{display:none}
+.err{margin-top:6px;font-size:13px;color:var(--bad)}
+.err.hint{color:var(--warn)}
+.err:empty{display:none}
+.item-total{margin:14px 0 12px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#201b0c,#16130a);border:1px solid #4a3d14}
+.tw{font-weight:700;font-size:17px;color:var(--gold2);letter-spacing:.02em;word-break:break-word}
+.ts{font-size:12.5px;color:var(--mu);margin-top:4px;word-break:break-word}
+.ts:empty{display:none}
+
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 16px;border-radius:14px;border:1px solid var(--gold-d);background:transparent;color:var(--gold);font-weight:700;font-size:16px;margin:0 0 12px}
+.btn:active{opacity:.7}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;border-color:var(--gold)}
+.btn.plain{border-color:var(--bd);color:var(--tx)}
+.btn.danger{border-color:#6b2c25;color:var(--bad)}
+.btn-sm{min-height:40px;padding:8px 14px;border-radius:11px;border:1px solid var(--gold-d);background:transparent;color:var(--gold);font-weight:700;font-size:14px}
+.btn-sm.danger{border-color:#6b2c25;color:var(--bad)}
+.btn-sm.solid{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-size:18px;line-height:1}
+.icon-btn.danger{color:var(--bad);border-color:#6b2c25}
+.actions .grid2 .btn{margin:0}
+.actions .grid2{margin-bottom:12px}
+
+#strip{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:15;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1px;background:var(--bd);border-top:1px solid var(--gold-d)}
+#strip>div{background:#121215;padding:7px 10px}
+#strip .k{font-size:10px;letter-spacing:.1em;color:var(--mu);font-weight:700}
+#strip .v{font-size:15px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#strip .g .v{color:var(--gold2)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;background:#101013;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;height:58px;background:none;border:0;border-top:2px solid transparent;color:var(--mu);font-weight:700;font-size:15px;letter-spacing:.04em}
+#nav button.on{color:var(--gold);border-top-color:var(--gold)}
+
+.cap{font-size:12.5px;color:var(--mu);margin-bottom:8px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.card.tight{padding:12px 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-size:10.5px;letter-spacing:.02em;color:var(--gold);text-align:right;padding:8px 4px;border-bottom:1px solid var(--bd);font-weight:700;white-space:nowrap}
+.tbl td{padding:9px 4px;text-align:right;border-bottom:1px solid #212126;vertical-align:top;overflow-wrap:anywhere}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td.nm{overflow-wrap:break-word;word-break:normal;min-width:52px;max-width:90px}
+.tbl tfoot td{font-weight:700;color:var(--gold2);border-top:1px solid var(--gold-d);border-bottom:0}
+.tbl.sm{font-size:12px}
+.tbl tr.inv td{color:var(--warn);text-align:left}
+.totals{border-color:var(--gold-d);background:linear-gradient(180deg,#1b170a,#131108)}
+.trow{padding:9px 0;border-bottom:1px solid #2a2410}
+.trow:last-child{border-bottom:0}
+.trow span{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--mu);margin-bottom:2px}
+.trow b{display:block;font-size:19px;text-align:right}
+.trow.big b{font-size:24px;color:var(--gold2)}
+.banner{background:#2a2108;border:1px solid #6a5314;color:var(--warn);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+details.bd{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);margin:0 0 10px;padding:0 12px}
+details.bd summary{list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:52px;font-weight:700;cursor:pointer}
+details.bd summary::-webkit-details-marker{display:none}
+details.bd summary::after{content:"+";color:var(--gold);font-size:20px;margin-left:8px}
+details.bd[open] summary::after{content:"\2212"}
+details.bd summary span{flex:1;min-width:0;word-break:break-word}
+details.bd summary b{color:var(--gold2);font-size:14px}
+.kvs{padding:6px 0 12px;font-size:13px}
+.kvs div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.kvs span{color:var(--mu)}
+.sec{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--mu);margin:18px 2px 8px}
+.hist .h-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.hist .ref{color:var(--gold2);font-size:17px;word-break:break-word}
+.hist .hrow{margin:8px 0 12px;font-size:14px}
+.h-actions{display:flex;gap:8px;flex-wrap:wrap}
+.h-actions .btn-sm{flex:1;min-width:84px}
+
+#toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88%;background:#2b2614;color:var(--gold2);border:1px solid var(--gold-d);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;opacity:0;pointer-events:none;transition:opacity .15s;text-align:center}
+#toast.show{opacity:1}
+
+#receipt{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  #app{display:none!important}
+  #receipt{display:block!important;color:#000;font:11px/1.35 -apple-system,Helvetica,Arial,sans-serif}
+  @page{size:A4;margin:12mm}
+  .rc h1{font-size:18px;margin:0 0 4px;color:#8a6a10;letter-spacing:.06em}
+  .rc-meta{display:flex;justify-content:space-between;border-bottom:2px solid #8a6a10;padding-bottom:6px;margin-bottom:8px;font-size:11px}
+  .rc h2{font-size:12.5px;margin:12px 0 4px}
+  .rc table{width:100%;border-collapse:collapse;font-size:10.5px;page-break-inside:avoid}
+  .rc th{text-align:right;border-bottom:1px solid #000;padding:3px 4px;font-size:9.5px}
+  .rc td{text-align:right;padding:3px 4px;border-bottom:1px solid #ddd}
+  .rc th:first-child,.rc td:first-child{text-align:left}
+  .rc tr.tot td{font-weight:700;border-top:1px solid #000;border-bottom:2px solid #000}
+  .rc-totals{margin-top:12px;border:1px solid #000;padding:6px 10px;page-break-inside:avoid}
+  .rc-totals div{display:flex;justify-content:space-between;padding:2px 0}
+  .rc-totals .big{font-size:13px;border-top:1px solid #000;margin-top:4px;padding-top:4px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><div class="logo"></div><div><div class="title">GOLD RECOVERY</div><div class="sub">24K CALCULATOR</div></div></div>
+    <div class="top-right"><span id="chip" class="chip">New</span><button class="btn-sm solid" data-act="save">Save</button></div>
+  </header>
+  <main>
+    <div id="view-entry"></div>
+    <div id="view-results" hidden></div>
+    <div id="view-history" hidden></div>
+  </main>
+  <div id="strip">
+    <div><div class="k">WEIGHT (g)</div><div class="v" id="s-w">0</div></div>
+    <div><div class="k">W.A. RATI</div><div class="v" id="s-r">&mdash;</div></div>
+    <div class="g"><div class="k">TOTAL 24K (g)</div><div class="v" id="s-g">0</div></div>
+  </div>
+  <nav id="nav">
+    <button data-tab="entry" class="on">Entry</button>
+    <button data-tab="results">Results</button>
+    <button data-tab="history">History</button>
+  </nav>
+  <div id="toast"></div>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+</div>
+<div id="receipt"></div>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.GRC = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------- number parsing / validation ---------- */
+
+  // Accepts "10.98", "10,98", ".5", "10." ; rejects negatives, letters, exponents.
+  function parseNum(raw) {
+    var s = (raw === null || raw === undefined) ? '' : String(raw).trim();
+    if (s === '') return { state: 'empty', value: null };
+    var t = s.replace(',', '.');
+    if (/^-/.test(t)) return { state: 'bad', value: null, error: 'neg' };
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return { state: 'bad', value: null, error: 'format' };
+    var v = Number(t);
+    if (!isFinite(v)) return { state: 'bad', value: null, error: 'format' };
+    return { state: 'ok', value: v };
+  }
+
+  function parseWeight(raw) { return parseNum(raw); }
+
+  function parsePurity(raw) {
+    var r = parseNum(raw);
+    if (r.state === 'ok' && (r.value < 0 || r.value > 100)) return { state: 'bad', value: null, error: 'range' };
+    return r;
+  }
+
+  /* ---------- core formulas (exactly as in the brief) ---------- */
+
+  // Rati = ((Percentage / -100) x 96) + 96, clamped to 0..96
+  function ratiOf(p) {
+    var r = ((p / -100) * 96) + 96;
+    return Math.min(96, Math.max(0, r));
+  }
+
+  // 24K = (Percentage / 100) x Weight
+  function goldOf(w, p) { return (p / 100) * w; }
+
+  function calcComponent(c) {
+    var w = parseWeight(c.weight), p = parsePurity(c.purity);
+    var out = {
+      weight: w, purity: p, valid: false,
+      w: null, p: null, rati: null, gold: null,
+      empty: (w.state === 'empty' && p.state === 'empty' && !String(c.name || '').trim())
+    };
+    if (w.state === 'ok' && p.state === 'ok') {
+      out.valid = true; out.w = w.value; out.p = p.value;
+      out.rati = ratiOf(p.value);
+      out.gold = goldOf(w.value, p.value);
+    }
+    return out;
+  }
+
+  function calcItem(item) {
+    var comps = (item.components || []).map(calcComponent);
+    var sumW = 0, sumWP = 0, sumWR = 0, gold = 0, n = 0, inc = 0;
+    comps.forEach(function (c) {
+      if (c.valid) {
+        sumW += c.w; sumWP += c.w * c.p; sumWR += c.w * c.rati; gold += c.gold; n++;
+      } else if (!c.empty) inc++;
+    });
+    return {
+      comps: comps, weight: sumW, gold: gold,
+      wap: sumW > 0 ? sumWP / sumW : null,
+      war: sumW > 0 ? sumWR / sumW : null,
+      sumWP: sumWP, sumWR: sumWR, validCount: n, incomplete: inc
+    };
+  }
+
+  function calcAll(calc) {
+    var items = (calc.items || []).map(calcItem);
+    var t = { weight: 0, gold: 0, sumWP: 0, sumWR: 0, incomplete: 0, validCount: 0 };
+    items.forEach(function (it) {
+      t.weight += it.weight; t.gold += it.gold; t.sumWP += it.sumWP; t.sumWR += it.sumWR;
+      t.incomplete += it.incomplete; t.validCount += it.validCount;
+    });
+    t.wap = t.weight > 0 ? t.sumWP / t.weight : null;
+    t.war = t.weight > 0 ? t.sumWR / t.weight : null;
+    return { items: items, total: t };
+  }
+
+  /* ---------- formatting ---------- */
+
+  // Up to 10 decimals, trailing zeros removed. Never NaN / Infinity.
+  function fmt(n, d) {
+    if (n === null || n === undefined || typeof n !== 'number' || !isFinite(n)) return '—';
+    d = (d === undefined) ? 10 : d;
+    var s = n.toFixed(d);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    if (s === '-0') s = '0';
+    return s;
+  }
+
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return p2(d.getDate()) + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+
+  function itemLabel(it, i) { return String(it.name || '').trim() || ('Item ' + (i + 1)); }
+  function compLabel(c, j) { return String(c.name || '').trim() || ('Component ' + (j + 1)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* ---------- report model (valid components only) ---------- */
+
+  function buildReport(calc) {
+    var R = calcAll(calc), items = [];
+    (calc.items || []).forEach(function (it, i) {
+      var ir = R.items[i];
+      if (!ir.validCount) return;
+      var comps = [];
+      (it.components || []).forEach(function (c, j) {
+        var cr = ir.comps[j];
+        if (cr.valid) comps.push({ label: compLabel(c, j), w: cr.w, p: cr.p, rati: cr.rati, gold: cr.gold });
+      });
+      items.push({ label: itemLabel(it, i), comps: comps, weight: ir.weight, wap: ir.wap, war: ir.war, gold: ir.gold });
+    });
+    return {
+      ref: calc.ref || '',
+      when: fmtDate(calc.createdAt),
+      items: items,
+      total: { weight: R.total.weight, wap: R.total.wap, war: R.total.war, gold: R.total.gold },
+      incomplete: R.total.incomplete,
+      count: R.total.validCount
+    };
+  }
+
+  /* ---------- CSV ---------- */
+
+  function csvCell(v) {
+    v = String(v == null ? '' : v);
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function toCSV(rep) {
+    var rows = [];
+    rows.push(['Gold Recovery Calculation']);
+    rows.push(['Reference', rep.ref]);
+    rows.push(['Date', rep.when]);
+    rows.push([]);
+    rows.push(['Item', 'Component', 'Weight (g)', 'Purity (%)', 'Rati', '24K Gold (g)']);
+    rep.items.forEach(function (it) {
+      it.comps.forEach(function (c) {
+        rows.push([it.label, c.label, fmt(c.w), fmt(c.p), fmt(c.rati), fmt(c.gold)]);
+      });
+      rows.push([it.label, 'ITEM TOTAL (weighted avg purity / rati)', fmt(it.weight), fmt(it.wap), fmt(it.war), fmt(it.gold)]);
+    });
+    rows.push([]);
+    rows.push(['ALL ITEMS', 'TOTAL WEIGHT (g)', fmt(rep.total.weight)]);
+    rows.push(['ALL ITEMS', 'OVERALL WEIGHTED AVG PURITY (%)', '', fmt(rep.total.wap)]);
+    rows.push(['ALL ITEMS', 'OVERALL WEIGHTED AVG RATI', '', '', fmt(rep.total.war)]);
+    rows.push(['ALL ITEMS', 'TOTAL 24K GOLD (g)', '', '', '', fmt(rep.total.gold)]);
+    return '﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  /* ---------- WhatsApp text ---------- */
+
+  function toWhatsApp(rep) {
+    var L = [];
+    L.push('*GOLD RECOVERY*');
+    L.push('Ref: ' + rep.ref);
+    L.push('Date: ' + rep.when);
+    L.push('');
+    rep.items.forEach(function (it, i) {
+      L.push('*' + (i + 1) + '. ' + it.label + '*');
+      it.comps.forEach(function (c) {
+        L.push('  • ' + c.label + ': ' + fmt(c.w) + ' g @ ' + fmt(c.p) + '% | Rati ' + fmt(c.rati) + ' | 24K ' + fmt(c.gold) + ' g');
+      });
+      L.push('  Total: ' + fmt(it.weight) + ' g | W.A. Purity ' + fmt(it.wap) + '% | W.A. Rati ' + fmt(it.war) + ' | 24K ' + fmt(it.gold) + ' g');
+      L.push('');
+    });
+    L.push('*TOTAL WEIGHT:* ' + fmt(rep.total.weight) + ' g');
+    L.push('*OVERALL W.A. RATI:* ' + fmt(rep.total.war));
+    L.push('*OVERALL W.A. PURITY:* ' + fmt(rep.total.wap) + '%');
+    L.push('*TOTAL 24K GOLD:* ' + fmt(rep.total.gold) + ' g');
+    return L.join('\n');
+  }
+
+  /* ---------- Print receipt (HTML) ---------- */
+
+  function receiptHTML(rep) {
+    var h = '<div class="rc"><h1>GOLD RECOVERY RECEIPT</h1>' +
+      '<div class="rc-meta"><div><b>Reference:</b> ' + esc(rep.ref) + '</div><div><b>Date:</b> ' + esc(rep.when) + '</div></div>';
+    rep.items.forEach(function (it, i) {
+      h += '<h2>' + (i + 1) + '. ' + esc(it.label) + '</h2>' +
+        '<table><thead><tr><th>Component</th><th>Weight (g)</th><th>Purity %</th><th>Rati</th><th>24K (g)</th></tr></thead><tbody>';
+      it.comps.forEach(function (c) {
+        h += '<tr><td>' + esc(c.label) + '</td><td>' + fmt(c.w) + '</td><td>' + fmt(c.p) + '</td><td>' + fmt(c.rati) + '</td><td>' + fmt(c.gold) + '</td></tr>';
+      });
+      h += '<tr class="tot"><td>Item total (W.A.)</td><td>' + fmt(it.weight) + '</td><td>' + fmt(it.wap) + '</td><td>' + fmt(it.war) + '</td><td>' + fmt(it.gold) + '</td></tr></tbody></table>';
+    });
+    h += '<h2>SUMMARY</h2><table><thead><tr><th>Item</th><th>Weight (g)</th><th>W.A. Purity %</th><th>W.A. Rati</th><th>24K (g)</th></tr></thead><tbody>';
+    rep.items.forEach(function (it) {
+      h += '<tr><td>' + esc(it.label) + '</td><td>' + fmt(it.weight) + '</td><td>' + fmt(it.wap) + '</td><td>' + fmt(it.war) + '</td><td>' + fmt(it.gold) + '</td></tr>';
+    });
+    h += '<tr class="tot"><td>TOTAL</td><td>' + fmt(rep.total.weight) + '</td><td>' + fmt(rep.total.wap) + '</td><td>' + fmt(rep.total.war) + '</td><td>' + fmt(rep.total.gold) + '</td></tr></tbody></table>';
+    h += '<div class="rc-totals">' +
+      '<div><span>TOTAL JEWELLERY WEIGHT</span><b>' + fmt(rep.total.weight) + ' g</b></div>' +
+      '<div><span>OVERALL WEIGHTED AVG PURITY</span><b>' + fmt(rep.total.wap) + ' %</b></div>' +
+      '<div><span>OVERALL WEIGHTED AVG RATI</span><b>' + fmt(rep.total.war) + '</b></div>' +
+      '<div class="big"><span>TOTAL 24K GOLD RECOVERY</span><b>' + fmt(rep.total.gold) + ' g</b></div></div>' +
+      '</div>';
+    return h;
+  }
+
+  /* ---------- PDF (hand-written, standard fonts, works offline) ---------- */
+
+  function makePDF(rep) {
+    var W = 595.28, H = 841.89, M = 36, BOTTOM = 52;
+    var SZ = 9, CW = 5.4;                       // Courier 9pt: 5.4pt per character
+    var X = [M, M + 43 * CW, M + 59 * CW, M + 75 * CW, M + 91 * CW];  // name-left + 4 right edges
+    var GOLD = '0.62 0.45 0.08', GREY = '0.35 0.35 0.35';
+    var pages = [], cur = null, y = 0;
+
+    function latin(s) { return String(s == null ? '' : s).replace(/[^\x20-\x7e\xa0-\xff]/g, '?'); }
+    function pe(s) { return latin(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+    function newPage() { cur = []; pages.push(cur); y = H - M; }
+    function txt(x, yy, s, font, size, rgb) {
+      cur.push((rgb || '0 0 0') + ' rg BT /' + font + ' ' + size + ' Tf ' + x.toFixed(2) + ' ' + yy.toFixed(2) + ' Td (' + pe(s) + ') Tj ET');
+    }
+    function rtxt(xr, yy, s, font, size, rgb) {   // right-align (Courier only)
+      s = latin(s);
+      txt(xr - s.length * size * 0.6, yy, s, font, size, rgb);
+    }
+    function hline(yy, x1, x2, w, rgb) {
+      cur.push((rgb || '0 0 0') + ' RG ' + w + ' w ' + x1.toFixed(2) + ' ' + yy.toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + yy.toFixed(2) + ' l S');
+    }
+    function ensure(h) { if (y - h < BOTTOM) newPage(); }
+    function wrap(s, n) {
+      s = latin(s); var out = [];
+      while (s.length > n) { out.push(s.slice(0, n)); s = s.slice(n); }
+      out.push(s); return out;
+    }
+    function row(c, font, rgb) {
+      var lines = wrap(c[0], 28);
+      ensure(lines.length * 12 + 2);
+      txt(X[0], y - 9, lines[0], font, SZ, rgb);
+      for (var k = 1; k < 5; k++) rtxt(X[k], y - 9, c[k], font, SZ, rgb);
+      y -= 12;
+      for (var j = 1; j < lines.length; j++) { txt(X[0], y - 9, lines[j], font, SZ, rgb); y -= 12; }
+    }
+    function head(cols) {
+      row(cols, 'F4', GREY);
+      hline(y + 1, M, X[4], 0.5, '0.6 0.6 0.6');
+      y -= 3;
+    }
+    function kv(label, val, big) {
+      ensure(22);
+      txt(M, y - 12, label, 'F2', big ? 11.5 : 10);
+      rtxt(W - M, y - 12, val, 'F4', big ? 12 : 10.5, big ? GOLD : '0 0 0');
+      y -= big ? 20 : 17;
+    }
+
+    newPage();
+    txt(M, y - 16, 'GOLD RECOVERY RECEIPT', 'F2', 16, GOLD); y -= 24;
+    txt(M, y - 10, 'Reference: ' + rep.ref, 'F2', 10); y -= 14;
+    txt(M, y - 10, 'Date: ' + rep.when, 'F1', 10); y -= 14;
+    hline(y - 2, M, W - M, 1.2, GOLD); y -= 14;
+
+    rep.items.forEach(function (it, i) {
+      ensure(70);
+      txt(M, y - 11, (i + 1) + '. ' + latin(it.label).slice(0, 70), 'F2', 11); y -= 17;
+      head(['COMPONENT', 'WEIGHT (g)', 'PURITY %', 'RATI', '24K (g)']);
+      it.comps.forEach(function (c) {
+        row([c.label, fmt(c.w), fmt(c.p), fmt(c.rati), fmt(c.gold)], 'F3');
+      });
+      hline(y + 1, M, X[4], 0.5, '0.6 0.6 0.6'); y -= 3;
+      row(['ITEM TOTAL (W.A.)', fmt(it.weight), fmt(it.wap), fmt(it.war), fmt(it.gold)], 'F4');
+      y -= 10;
+    });
+
+    ensure(140);
+    txt(M, y - 11, 'SUMMARY', 'F2', 11, GOLD); y -= 17;
+    head(['ITEM', 'WEIGHT (g)', 'W.A. PURITY %', 'W.A. RATI', '24K (g)']);
+    rep.items.forEach(function (it) {
+      row([it.label, fmt(it.weight), fmt(it.wap), fmt(it.war), fmt(it.gold)], 'F3');
+    });
+    hline(y + 1, M, X[4], 0.5, '0.6 0.6 0.6'); y -= 3;
+    row(['TOTAL', fmt(rep.total.weight), fmt(rep.total.wap), fmt(rep.total.war), fmt(rep.total.gold)], 'F4');
+    y -= 12;
+    ensure(100);
+    hline(y, M, W - M, 1.2, GOLD); y -= 8;
+    kv('TOTAL JEWELLERY WEIGHT', fmt(rep.total.weight) + ' g');
+    kv('OVERALL WEIGHTED AVG PURITY', fmt(rep.total.wap) + ' %');
+    kv('OVERALL WEIGHTED AVG RATI', fmt(rep.total.war));
+    kv('TOTAL 24K GOLD RECOVERY', fmt(rep.total.gold) + ' g', true);
+    hline(y + 2, M, W - M, 1.2, GOLD);
+
+    // footers
+    var n = pages.length;
+    for (var pi = 0; pi < n; pi++) {
+      cur = pages[pi];
+      txt(M, 24, 'Gold Recovery Calculator', 'F1', 8, '0.45 0.45 0.45');
+      rtxt(W - M, 24, 'Page ' + (pi + 1) + ' / ' + n, 'F3', 8, '0.45 0.45 0.45');
+    }
+
+    // assemble PDF
+    var objs = [];
+    objs[0] = '<< /Type /Catalog /Pages 2 0 R >>';
+    var kids = [];
+    for (var i = 0; i < n; i++) kids.push((8 + 2 * i) + ' 0 R');
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
+    var fonts = ['Helvetica', 'Helvetica-Bold', 'Courier', 'Courier-Bold'];
+    fonts.forEach(function (f, k) {
+      objs[2 + k] = '<< /Type /Font /Subtype /Type1 /BaseFont /' + f + ' /Encoding /WinAnsiEncoding >>';
+    });
+    pages.forEach(function (p, k) {
+      var s = p.join('\n');
+      objs[6 + 2 * k] = '<< /Length ' + s.length + ' >>\nstream\n' + s + '\nendstream';
+      objs[7 + 2 * k] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] ' +
+        '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ' + (7 + 2 * k) + ' 0 R >>';
+    });
+    var out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', offs = [];
+    objs.forEach(function (o, k) {
+      offs.push(out.length);
+      out += (k + 1) + ' 0 obj\n' + o + '\nendobj\n';
+    });
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    offs.forEach(function (o) { out += ('0000000000' + o).slice(-10) + ' 00000 n \n'; });
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    var bytes = new Uint8Array(out.length);
+    for (var b = 0; b < out.length; b++) bytes[b] = out.charCodeAt(b) & 255;
+    return bytes;
+  }
+
+  return {
+    parseNum: parseNum, parseWeight: parseWeight, parsePurity: parsePurity,
+    ratiOf: ratiOf, goldOf: goldOf,
+    calcComponent: calcComponent, calcItem: calcItem, calcAll: calcAll,
+    fmt: fmt, fmtDate: fmtDate, itemLabel: itemLabel, compLabel: compLabel, esc: esc,
+    buildReport: buildReport, toCSV: toCSV, toWhatsApp: toWhatsApp,
+    receiptHTML: receiptHTML, makePDF: makePDF
+  };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var G = window.GRC;
+  var KEY = 'grc.store.v1';
+  var store, cur, tab = 'entry', openDetails = {}, saveTimer = null, warnedStorage = false;
+  var offlineState = 'checking';
+
+  /* ---------- helpers ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function A(s) { return G.esc(s); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- data model ---------- */
+  function newComp() { return { id: uid(), name: '', weight: '', purity: '' }; }
+  function newItem() { return { id: uid(), name: '', components: [newComp()] }; }
+  function nextRef() { store.counter = (store.counter || 0) + 1; return 'GR-' + ('0000' + store.counter).slice(-4); }
+  function newCalc() { return { id: uid(), ref: nextRef(), createdAt: Date.now(), savedAt: null, items: [newItem()] }; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && Array.isArray(s.calcs)) return s;
+      }
+    } catch (e) { }
+    return { v: 1, counter: 0, calcs: [], draft: null };
+  }
+  function persistNow() {
+    clearTimeout(saveTimer);
+    store.draft = cur;
+    try { localStorage.setItem(KEY, JSON.stringify(store)); }
+    catch (e) { if (!warnedStorage) { warnedStorage = true; toast('Warning: could not save to this device'); } }
+  }
+  function changed() {
+    updateChip();
+    clearTimeout(saveTimer); saveTimer = setTimeout(persistNow, 300);
+  }
+
+  function compHasData(c) { return !!(String(c.name || '').trim() || String(c.weight || '').trim() || String(c.purity || '').trim()); }
+  function hasData(c) {
+    return c.items.some(function (it) { return String(it.name || '').trim() || it.components.some(compHasData); });
+  }
+  function sig(c) { return JSON.stringify([c.ref, c.items]); }
+  function savedCopy() { for (var i = 0; i < store.calcs.length; i++) if (store.calcs[i].id === cur.id) return store.calcs[i]; return null; }
+  function isDirty() {
+    var s = savedCopy();
+    if (!s) return hasData(cur);
+    return sig(s) !== sig(cur);
+  }
+  function confirmDiscard() {
+    if (isDirty() && hasData(cur)) return confirm('The current calculation has unsaved changes. Discard them?');
+    return true;
+  }
+  function getItem(id) { for (var i = 0; i < cur.items.length; i++) if (cur.items[i].id === id) return cur.items[i]; return null; }
+  function getComp(it, id) { for (var i = 0; i < it.components.length; i++) if (it.components[i].id === id) return it.components[i]; return null; }
+
+  function normalizeCalc(x) {
+    if (!x || typeof x !== 'object' || !Array.isArray(x.items)) return null;
+    return {
+      id: String(x.id || uid()), ref: String(x.ref || ''),
+      createdAt: Number(x.createdAt) || Date.now(), savedAt: Number(x.savedAt) || Date.now(),
+      items: x.items.map(function (it) {
+        return {
+          id: String((it && it.id) || uid()), name: String((it && it.name) || ''),
+          components: ((it && it.components) || []).map(function (c) {
+            return {
+              id: String((c && c.id) || uid()), name: String((c && c.name) || ''),
+              weight: (c && c.weight != null) ? String(c.weight) : '', purity: (c && c.purity != null) ? String(c.purity) : ''
+            };
+          })
+        };
+      })
+    };
+  }
+
+  /* ---------- chip / strip ---------- */
+  function updateChip() {
+    var d = isDirty(), saved = !!savedCopy(), c = $('#chip');
+    c.textContent = d ? 'Unsaved' : (saved ? 'Saved' : 'New');
+    c.className = 'chip ' + (d ? 'warn' : (saved ? 'ok' : ''));
+  }
+
+  /* ---------- ENTRY view ---------- */
+  function compHTML(it, c, j) {
+    return '<div class="comp" data-comp="' + c.id + '">' +
+      '<div class="comp-top"><input class="inp" type="text" data-f="cname" data-i="' + it.id + '" data-c="' + c.id + '" placeholder="Component name (e.g. Solder)" value="' + A(c.name) + '" autocomplete="off" autocapitalize="words" autocorrect="off" enterkeyhint="next" aria-label="Component name">' +
+      '<button class="icon-btn" data-act="del-comp" data-i="' + it.id + '" data-c="' + c.id + '" aria-label="Delete component">✕</button></div>' +
+      '<div class="grid2">' +
+      '<label class="field"><span class="lbl">WEIGHT (g)</span><input class="inp num" type="text" inputmode="decimal" data-f="weight" data-i="' + it.id + '" data-c="' + c.id + '" placeholder="0" value="' + A(c.weight) + '" autocomplete="off" autocorrect="off" enterkeyhint="next"></label>' +
+      '<label class="field"><span class="lbl">PURITY (%)</span><input class="inp num" type="text" inputmode="decimal" data-f="purity" data-i="' + it.id + '" data-c="' + c.id + '" placeholder="0" value="' + A(c.purity) + '" autocomplete="off" autocorrect="off" enterkeyhint="next"></label>' +
+      '</div><div class="comp-out" data-out="' + c.id + '"></div><div class="err" data-err="' + c.id + '"></div></div>';
+  }
+
+  function itemHTML(it, i) {
+    var h = '<section class="card item" data-item="' + it.id + '">' +
+      '<div class="item-head"><span class="badge">' + (i + 1) + '</span>' +
+      '<input class="inp" type="text" data-f="iname" data-i="' + it.id + '" placeholder="Item name (e.g. Chain)" value="' + A(it.name) + '" autocomplete="off" autocapitalize="words" autocorrect="off" enterkeyhint="next" aria-label="Item name">' +
+      '<button class="icon-btn danger" data-act="del-item" data-i="' + it.id + '" aria-label="Delete item">✕</button></div>';
+    it.components.forEach(function (c, j) { h += compHTML(it, c, j); });
+    h += '<div class="item-total" data-total="' + it.id + '"><div class="tw"></div><div class="ts"></div></div>' +
+      '<button class="btn" data-act="add-comp" data-i="' + it.id + '">+ Add Another Component</button></section>';
+    return h;
+  }
+
+  function renderEntry() {
+    var y = window.scrollY;
+    var h = '<section class="card"><label class="field"><span class="lbl">REFERENCE NAME / NUMBER</span>' +
+      '<input id="ref" class="inp" type="text" data-f="ref" value="' + A(cur.ref) + '" autocomplete="off" autocorrect="off" enterkeyhint="next"></label>' +
+      '<div class="muted small" style="margin-top:8px">Started ' + A(G.fmtDate(cur.createdAt)) + '</div></section>';
+    cur.items.forEach(function (it, i) { h += itemHTML(it, i); });
+    if (!cur.items.length) h += '<div class="card empty">No items yet. Tap “Add Another Item”.</div>';
+    h += '<button class="btn gold" data-act="add-item">+ Add Another Item</button>' +
+      '<button class="btn plain" data-act="save">Save Calculation</button>';
+    $('#view-entry').innerHTML = h;
+    updateComputed();
+    window.scrollTo(0, y);
+  }
+
+  function updateComputed() {
+    var R = G.calcAll(cur);
+    cur.items.forEach(function (it, i) {
+      var ir = R.items[i];
+      it.components.forEach(function (c, j) {
+        var cr = ir.comps[j];
+        var wEl = $('[data-f="weight"][data-c="' + c.id + '"]'), pEl = $('[data-f="purity"][data-c="' + c.id + '"]');
+        if (!wEl || !pEl) return;
+        wEl.classList.toggle('bad', cr.weight.state === 'bad');
+        pEl.classList.toggle('bad', cr.purity.state === 'bad');
+        var out = $('[data-out="' + c.id + '"]'), err = $('[data-err="' + c.id + '"]');
+        out.textContent = cr.valid ? ('Rati ' + G.fmt(cr.rati) + '   •   24K ' + G.fmt(cr.gold) + ' g') : '';
+        var msg = '', cls = 'err';
+        if (cr.weight.state === 'bad') msg = cr.weight.error === 'neg' ? 'Weight cannot be negative.' : 'Weight: use numbers only, e.g. 10.98';
+        else if (cr.purity.state === 'bad') msg = cr.purity.error === 'range' ? 'Purity must be between 0 and 100.' : (cr.purity.error === 'neg' ? 'Purity cannot be negative.' : 'Purity: use numbers only, e.g. 87.5');
+        else if (!cr.valid && !cr.empty) { msg = 'Enter both weight and purity to count this component.'; cls = 'err hint'; }
+        err.textContent = msg; err.className = cls;
+      });
+      var tot = $('[data-total="' + it.id + '"]');
+      if (tot) {
+        tot.firstChild.textContent = G.itemLabel(it, i).toUpperCase() + ' TOTAL WEIGHT: ' + G.fmt(ir.weight) + ' GRAMS';
+        tot.lastChild.textContent = ir.validCount ?
+          ('24K ' + G.fmt(ir.gold) + ' g   •   W.A. Purity ' + G.fmt(ir.wap) + '%   •   W.A. Rati ' + G.fmt(ir.war)) : '';
+      }
+    });
+    $('#s-w').textContent = G.fmt(R.total.weight);
+    $('#s-r').textContent = G.fmt(R.total.war);
+    $('#s-g').textContent = G.fmt(R.total.gold);
+    changed();
+  }
+
+  /* ---------- RESULTS view ---------- */
+  function renderResults() {
+    var R = G.calcAll(cur), t = R.total, h = '';
+    if (!t.validCount) h += '<div class="card empty">Enter weights and purities on the Entry tab to see results here.</div>';
+    if (t.incomplete) h += '<div class="banner">' + t.incomplete + ' component' + (t.incomplete > 1 ? 's are' : ' is') + ' incomplete or invalid and not counted in the totals.</div>';
+    h += '<section class="card tight"><div class="cap" style="padding:0 6px">' + A(cur.ref) + ' • ' + A(G.fmtDate(cur.createdAt)) + '</div>' +
+      '<div class="tablewrap"><table class="tbl"><thead><tr><th>Item</th><th>Weight (g)</th><th>W.A. Rati</th><th>24K (g)</th></tr></thead><tbody>';
+    cur.items.forEach(function (it, i) {
+      var ir = R.items[i];
+      h += '<tr><td class="nm">' + A(G.itemLabel(it, i)) + '</td><td>' + G.fmt(ir.weight) + '</td><td>' + G.fmt(ir.war) + '</td><td>' + G.fmt(ir.gold) + '</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td>TOTAL</td><td>' + G.fmt(t.weight) + '</td><td>' + G.fmt(t.war) + '</td><td>' + G.fmt(t.gold) + '</td></tr></tfoot></table></div></section>';
+    h += '<section class="card totals">' +
+      '<div class="trow"><span>TOTAL WEIGHT</span><b>' + G.fmt(t.weight) + ' g</b></div>' +
+      '<div class="trow"><span>OVERALL WEIGHTED AVG RATI</span><b>' + G.fmt(t.war) + '</b></div>' +
+      '<div class="trow"><span>OVERALL WEIGHTED AVG PURITY</span><b>' + G.fmt(t.wap) + (t.wap === null ? '' : ' %') + '</b></div>' +
+      '<div class="trow big"><span>TOTAL 24K GOLD</span><b>' + G.fmt(t.gold) + ' g</b></div></section>';
+
+    h += '<div class="sec">ITEM BREAKDOWN</div>';
+    cur.items.forEach(function (it, i) {
+      var ir = R.items[i];
+      h += '<details class="bd" data-id="' + it.id + '"' + (openDetails[it.id] ? ' open' : '') + '><summary><span>' + A(G.itemLabel(it, i)) + '</span><b>' + G.fmt(ir.gold) + ' g</b></summary>' +
+        '<div class="tablewrap"><table class="tbl sm"><thead><tr><th>Component</th><th>Weight</th><th>Purity %</th><th>Rati</th><th>24K</th></tr></thead><tbody>';
+      it.components.forEach(function (c, j) {
+        var cr = ir.comps[j];
+        if (cr.empty) return;
+        if (!cr.valid) { h += '<tr class="inv"><td colspan="5">' + A(G.compLabel(c, j)) + ' — incomplete or invalid, not counted</td></tr>'; return; }
+        h += '<tr><td class="nm">' + A(G.compLabel(c, j)) + '</td><td>' + G.fmt(cr.w) + '</td><td>' + G.fmt(cr.p) + '</td><td>' + G.fmt(cr.rati) + '</td><td>' + G.fmt(cr.gold) + '</td></tr>';
+      });
+      h += '</tbody></table></div><div class="kvs">' +
+        '<div><span>Item total weight</span><b>' + G.fmt(ir.weight) + ' g</b></div>' +
+        '<div><span>Weighted avg purity</span><b>' + G.fmt(ir.wap) + (ir.wap === null ? '' : ' %') + '</b></div>' +
+        '<div><span>Weighted avg Rati</span><b>' + G.fmt(ir.war) + '</b></div>' +
+        '<div><span>Item 24K recovery</span><b>' + G.fmt(ir.gold) + ' g</b></div></div></details>';
+    });
+
+    h += '<div class="sec">SAVE &amp; SHARE</div><div class="actions">' +
+      '<button class="btn gold" data-act="save">Save to History</button>' +
+      '<div class="grid2"><button class="btn" data-act="pdf">PDF</button><button class="btn" data-act="wa">WhatsApp</button>' +
+      '<button class="btn" data-act="csv">CSV</button><button class="btn" data-act="print">Print Receipt</button></div>' +
+      '<button class="btn plain" data-act="new">New Calculation</button></div>';
+    $('#view-results').innerHTML = h;
+  }
+
+  /* ---------- HISTORY view ---------- */
+  function offlineText() {
+    if (offlineState === 'ready') return 'Offline ready ✓  This app works without internet.';
+    if (offlineState === 'unsupported') return 'Offline install is not active here. Open the app from the Home Screen icon after adding it from your website link.';
+    return 'Checking offline status… (open the app once with internet, then it works offline)';
+  }
+  function renderHistory() {
+    var list = store.calcs.slice().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+    var h = '<button class="btn gold" data-act="new">+ New Calculation</button>';
+    if (!list.length) h += '<div class="card empty">No saved calculations yet.<br>Tap Save on the Entry or Results screen.</div>';
+    list.forEach(function (c) {
+      var t = G.calcAll(c).total;
+      h += '<section class="card hist"><div class="h-top"><b class="ref">' + A(c.ref || '(no name)') + '</b>' + (c.id === cur.id ? '<span class="chip on">Open</span>' : '') + '</div>' +
+        '<div class="muted small">Saved ' + A(G.fmtDate(c.savedAt)) + ' • Created ' + A(G.fmtDate(c.createdAt)) + '</div>' +
+        '<div class="hrow">' + c.items.length + ' item' + (c.items.length === 1 ? '' : 's') + ' • ' + G.fmt(t.weight) + ' g • 24K <b>' + G.fmt(t.gold) + ' g</b></div>' +
+        '<div class="h-actions"><button class="btn-sm solid" data-act="open" data-id="' + c.id + '">Open</button>' +
+        '<button class="btn-sm" data-act="dup" data-id="' + c.id + '">Duplicate</button>' +
+        '<button class="btn-sm danger" data-act="del-calc" data-id="' + c.id + '">Delete</button></div></section>';
+    });
+    h += '<div class="sec">BACKUP</div><section class="card"><div class="muted small" style="margin-bottom:12px">Your records live only on this phone. Save a backup file now and then (for example to iCloud Drive) so you can restore them if you ever lose or reset the phone.</div>' +
+      '<button class="btn" data-act="backup">Export Backup (JSON)</button>' +
+      '<button class="btn" data-act="restore">Restore From Backup</button>' +
+      '<div class="muted small" id="offline">' + A(offlineText()) + '</div></section>';
+    $('#view-history').innerHTML = h;
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(t) {
+    tab = t;
+    ['entry', 'results', 'history'].forEach(function (n) { $('#view-' + n).hidden = (n !== t); });
+    $$('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
+    $('#strip').hidden = (t !== 'entry');
+    if (t === 'entry') renderEntry();
+    if (t === 'results') renderResults();
+    if (t === 'history') renderHistory();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- actions ---------- */
+  function doSave() {
+    if (!hasData(cur)) { toast('Nothing to save yet'); return; }
+    if (!String(cur.ref || '').trim()) { cur.ref = nextRef(); var r = $('#ref'); if (r) r.value = cur.ref; }
+    cur.savedAt = Date.now();
+    var copy = clone(cur), found = false;
+    for (var i = 0; i < store.calcs.length; i++) if (store.calcs[i].id === cur.id) { store.calcs[i] = copy; found = true; }
+    if (!found) store.calcs.unshift(copy);
+    persistNow(); updateChip();
+    if (tab === 'history') renderHistory();
+    toast('Saved to history: ' + cur.ref);
+  }
+
+  function newCalculation() {
+    if (!confirmDiscard()) return;
+    cur = newCalc(); persistNow();
+    showTab('entry');
+  }
+
+  function openCalc(id) {
+    var src = null; store.calcs.forEach(function (c) { if (c.id === id) src = c; });
+    if (!src) return;
+    if (!confirmDiscard()) return;
+    cur = clone(src); persistNow(); showTab('entry');
+    toast('Opened ' + cur.ref);
+  }
+
+  function dupCalc(id) {
+    var src = null; store.calcs.forEach(function (c) { if (c.id === id) src = c; });
+    if (!src) return;
+    var copy = clone(src);
+    copy.id = uid(); copy.ref = (src.ref || 'Calculation') + ' (copy)';
+    copy.createdAt = Date.now(); copy.savedAt = Date.now();
+    copy.items.forEach(function (it) { it.id = uid(); it.components.forEach(function (c) { c.id = uid(); }); });
+    store.calcs.unshift(copy); persistNow(); renderHistory();
+    toast('Duplicated as ' + copy.ref);
+  }
+
+  function delCalc(id) {
+    var src = null; store.calcs.forEach(function (c) { if (c.id === id) src = c; });
+    if (!src) return;
+    if (!confirm('Delete saved calculation "' + src.ref + '"? This cannot be undone.')) return;
+    store.calcs = store.calcs.filter(function (c) { return c.id !== id; });
+    persistNow(); updateChip(); renderHistory();
+    toast('Deleted');
+  }
+
+  /* ---------- export / share ---------- */
+  function safeName() {
+    return String(cur.ref || 'calculation').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') || 'calculation';
+  }
+  function exportReport() {
+    var rep = G.buildReport(cur);
+    if (!rep.count) { toast('Nothing to export yet. Enter weights and purities first.'); return null; }
+    if (rep.incomplete && !confirm(rep.incomplete + ' incomplete component(s) will NOT be included. Continue?')) return null;
+    return rep;
+  }
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+  }
+  function deliver(name, mime, data) {
+    var blob = new Blob([data], { type: mime }), file = null;
+    try { file = new File([blob], name, { type: mime }); } catch (e) { }
+    if (file && navigator.canShare && navigator.share) {
+      var ok = false;
+      try { ok = navigator.canShare({ files: [file] }); } catch (e) { }
+      if (ok) {
+        navigator.share({ files: [file], title: name }).catch(function (e) {
+          if (!e || e.name !== 'AbortError') download(blob, name);
+        });
+        return;
+      }
+    }
+    download(blob, name);
+  }
+
+  function doPDF() { var rep = exportReport(); if (!rep) return; deliver(safeName() + '.pdf', 'application/pdf', G.makePDF(rep)); }
+  function doCSV() { var rep = exportReport(); if (!rep) return; deliver(safeName() + '.csv', 'text/csv', G.toCSV(rep)); }
+  function doWA() {
+    var rep = exportReport(); if (!rep) return;
+    window.location.href = 'whatsapp://send?text=' + encodeURIComponent(G.toWhatsApp(rep));
+    setTimeout(function () {
+      if (document.visibilityState === 'visible') toast('WhatsApp did not open. Use the PDF button and choose WhatsApp from the share sheet.');
+    }, 1800);
+  }
+  function doPrint() {
+    var rep = exportReport(); if (!rep) return;
+    $('#receipt').innerHTML = G.receiptHTML(rep);
+    setTimeout(function () { window.print(); }, 60);
+  }
+  function doBackup() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var stamp = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    deliver('gold-recovery-backup-' + stamp + '.json', 'application/json',
+      JSON.stringify({ app: 'gold-recovery-calculator', version: 1, exportedAt: d.toISOString(), calcs: store.calcs }, null, 2));
+  }
+  function doRestore(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(fr.result), arr = Array.isArray(d) ? d : d.calcs;
+        if (!Array.isArray(arr)) throw new Error('bad');
+        var added = 0;
+        arr.forEach(function (x) {
+          var n = normalizeCalc(x);
+          if (!n) return;
+          if (store.calcs.some(function (c) { return c.id === n.id; })) return;
+          store.calcs.push(n); added++;
+        });
+        persistNow(); renderHistory();
+        toast(added + ' calculation' + (added === 1 ? '' : 's') + ' restored');
+      } catch (e) { toast('That file is not a valid backup'); }
+    };
+    fr.onerror = function () { toast('Could not read that file'); };
+    fr.readAsText(file);
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var tb = e.target.closest ? e.target.closest('#nav button') : null;
+    if (tb) { showTab(tb.getAttribute('data-tab')); return; }
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), iid = el.getAttribute('data-i'), cid = el.getAttribute('data-c'), id = el.getAttribute('data-id');
+    var it;
+    switch (act) {
+      case 'add-item':
+        it = newItem(); cur.items.push(it); renderEntry();
+        var ni = $('[data-f="iname"][data-i="' + it.id + '"]'); if (ni) { ni.focus(); ni.scrollIntoView({ block: 'center' }); }
+        break;
+      case 'add-comp':
+        it = getItem(iid); if (!it) return;
+        var c = newComp(); it.components.push(c); renderEntry();
+        var nc = $('[data-f="cname"][data-c="' + c.id + '"]'); if (nc) { nc.focus(); nc.scrollIntoView({ block: 'center' }); }
+        break;
+      case 'del-item':
+        it = getItem(iid); if (!it) return;
+        if (!confirm('Delete item "' + G.itemLabel(it, cur.items.indexOf(it)) + '" and all its components?')) return;
+        cur.items = cur.items.filter(function (x) { return x !== it; }); renderEntry();
+        break;
+      case 'del-comp':
+        it = getItem(iid); if (!it) return;
+        var cc = getComp(it, cid); if (!cc) return;
+        if (compHasData(cc) && !confirm('Delete this component?')) return;
+        it.components = it.components.filter(function (x) { return x !== cc; }); renderEntry();
+        break;
+      case 'save': doSave(); break;
+      case 'new': newCalculation(); break;
+      case 'open': openCalc(id); break;
+      case 'dup': dupCalc(id); break;
+      case 'del-calc': delCalc(id); break;
+      case 'pdf': doPDF(); break;
+      case 'csv': doCSV(); break;
+      case 'wa': doWA(); break;
+      case 'print': doPrint(); break;
+      case 'backup': doBackup(); break;
+      case 'restore': $('#restoreFile').click(); break;
+    }
+  });
+
+  $('#view-entry').addEventListener('input', function (e) {
+    var t = e.target, f = t.getAttribute('data-f');
+    if (!f) return;
+    if (f === 'ref') { cur.ref = t.value; changed(); return; }
+    var it = getItem(t.getAttribute('data-i')); if (!it) return;
+    if (f === 'iname') { it.name = t.value; updateComputed(); return; }
+    var c = getComp(it, t.getAttribute('data-c')); if (!c) return;
+    if (f === 'cname') c.name = t.value;
+    else if (f === 'weight') c.weight = t.value;
+    else if (f === 'purity') c.purity = t.value;
+    updateComputed();
+  });
+
+  $('#view-entry').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    var all = $$('#view-entry input'), i = all.indexOf(e.target);
+    if (i >= 0 && i < all.length - 1) all[i + 1].focus(); else e.target.blur();
+  });
+
+  $('#view-results').addEventListener('toggle', function (e) {
+    var d = e.target; if (d && d.tagName === 'DETAILS') openDetails[d.getAttribute('data-id')] = d.open;
+  }, true);
+
+  $('#restoreFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) doRestore(f);
+    e.target.value = '';
+  });
+
+  window.addEventListener('pagehide', persistNow);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') persistNow(); });
+
+  /* ---------- offline (service worker) ---------- */
+  function refreshOffline() { var el = $('#offline'); if (el) el.textContent = offlineText(); }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; })
+      .then(function () { offlineState = 'ready'; refreshOffline(); })
+      .catch(function () { offlineState = 'unsupported'; refreshOffline(); });
+  } else { offlineState = 'unsupported'; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+
+  /* ---------- start ---------- */
+  store = load();
+  cur = (store.draft && Array.isArray(store.draft.items)) ? store.draft : newCalc();
+  persistNow();
+  showTab('entry');
+  updateChip();
+
+  // tiny hook so automated tests can inspect state
+  window.__grc = { get cur() { return cur; }, get store() { return store; } };
+})();
+
+</script>
+</body>
+</html>
